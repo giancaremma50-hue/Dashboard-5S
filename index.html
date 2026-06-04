@@ -2059,7 +2059,11 @@ async function saveFormConfig(pwd) {
     showToast('Configuración del formulario actualizada con éxito', 'success');
   } catch(e) {
     console.error(e);
-    showToast('Error de autenticación: ' + (e.message || 'Contraseña incorrecta'), 'error');
+    if (e.code === 'permission-denied' || (e.message && e.message.includes('Missing or insufficient permissions'))) {
+      showToast('Error de permisos en la base de datos. Actualiza las reglas de Firestore para incluir la colección "settings".', 'error');
+    } else {
+      showToast('Error de autenticación: ' + (e.message || 'Contraseña incorrecta'), 'error');
+    }
   } finally {
     btnReset(btn);
   }
